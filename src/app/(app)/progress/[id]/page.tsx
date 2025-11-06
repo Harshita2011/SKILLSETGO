@@ -20,14 +20,12 @@ export default function ProgressDetailsPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    // This check ensures localStorage is only accessed on the client side.
-    if (typeof window === 'undefined' || !id) {
+    // This effect runs only on the client side
+    if (!id) {
       setLoading(false);
       return;
     }
 
-    setLoading(true);
-    setError(null);
     try {
       const existingAnalyses: AnalysisDocument[] = JSON.parse(localStorage.getItem('analyses') || '[]');
       const foundAnalysis = existingAnalyses.find(a => a.id === id);
@@ -66,8 +64,8 @@ export default function ProgressDetailsPage() {
   }
 
   if (!analysis) {
-     // This state can be hit before the useEffect runs on the client.
-     // We can show the skeleton or null.
+     // This can happen if loading is false but analysis is not yet set.
+     // Showing a skeleton is appropriate here.
     return <AnalysisSkeleton />;
   }
 

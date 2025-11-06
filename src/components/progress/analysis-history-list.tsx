@@ -17,8 +17,8 @@ export function AnalysisHistoryList() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // We are setting loading to true by default, and then fetching.
-    // This is correct. The issue might be in how it's used.
+    // This effect runs only on the client side
+    setLoading(true);
     try {
       const analysesData = JSON.parse(localStorage.getItem('analyses') || '[]');
       setAnalyses(analysesData);
