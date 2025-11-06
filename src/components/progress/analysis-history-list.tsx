@@ -7,6 +7,7 @@ import { AnalysisHistoryCard } from "./analysis-history-card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Inbox } from "lucide-react";
+import { Button } from "../ui/button";
 
 export function AnalysisHistoryList() {
   const { user, db, loading: authLoading, login } = useAuth();
@@ -68,7 +69,9 @@ export function AnalysisHistoryList() {
         </CardHeader>
         <CardContent className="flex flex-col items-center gap-4">
           <p className="text-muted-foreground">Sign in to see your analysis history.</p>
-          <button onClick={login} className="text-primary hover:underline">Sign In</button>
+          <Button onClick={login} disabled={authLoading}>
+            {authLoading ? "Loading..." : "Sign In"}
+          </Button>
         </CardContent>
       </Card>
     )

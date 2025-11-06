@@ -7,8 +7,8 @@ import { useToast } from "@/hooks/use-toast";
 
 interface FirebaseAuthContextType {
   user: User | null;
-  loading: boolean;
-  authLoading: boolean; // New combined loading state
+  loading: boolean; // This will represent the auth state loading
+  authLoading: boolean; // Kept for compatibility, but its logic is simplified
   login: () => Promise<void>;
   logout: () => Promise<void>;
   auth: Auth | null;
@@ -25,43 +25,40 @@ interface FirebaseAuthProviderProps {
 
 export const FirebaseAuthProvider = ({ children, auth, db }: FirebaseAuthProviderProps) => {
   const [user, setUser] = useState<User | null>(null);
-  const [authStateLoading, setAuthStateLoading] = useState(true);
+  const [loading, setLoading] = useState(true);
   const { toast } = useToast();
-
-  const firebaseLoading = auth === null || db === null;
-  const authLoading = firebaseLoading || authStateLoading;
 
   useEffect(() => {
     if (!auth) {
-      setAuthStateLoading(false);
+      setLoading(false);
       return;
     }
 
     const unsubscribe = onAuthStateChanged(auth, (user) => {
       setUser(user);
-      setAuthStateLoading(false);
+      setLoading(false);
     });
 
     return () => unsubscribe();
   }, [auth]);
 
   const login = useCallback(async () => {
-    if (authLoading || !auth) {
-       toast({
+    if (!auth) {
+      toast({
         title: "Authentication service not ready",
         description: "Please try again in a moment.",
         variant: "destructive",
       });
       return;
     }
-    setAuthStateLoading(true);
+    setLoading(true);
     try {
       const token = window.__initial_auth_token;
       if (!token) {
         throw new Error("Authentication token not found.");
       }
       await signInWithCustomToken(auth, token);
-      // onAuthStateChanged will handle the user state update
+      // onAuthStateChanged will handle setting the user and loading state
     } catch (error) {
       console.error("Login failed:", error);
       toast({
@@ -69,13 +66,13 @@ export const FirebaseAuthProvider = ({ children, auth, db }: FirebaseAuthProvide
         description: error instanceof Error ? error.message : "Could not sign you in.",
         variant: "destructive",
       });
-      setAuthStateLoading(false);
+      setLoading(false);
     }
-  }, [auth, authLoading, toast]);
+  }, [auth, toast]);
 
   const logout = async () => {
     if (!auth) return;
-    setAuthStateLoading(true);
+    setLoading(true);
     try {
       await auth.signOut();
       setUser(null);
@@ -87,12 +84,15 @@ export const FirebaseAuthProvider = ({ children, auth, db }: FirebaseAuthProvide
         variant: "destructive",
       });
     } finally {
-      setAuthStateLoading(false);
+      setLoading(false);
     }
   };
 
+  // The `authLoading` is true if firebase instances are not ready OR auth state is loading.
+  const authLoading = !auth || !db || loading;
+
   return (
-    <FirebaseAuthContext.Provider value={{ user, loading: authStateLoading, authLoading, login, logout, auth, db }}>
+    <FirebaseAuthContext.Provider value={{ user, loading, authLoading, login, logout, auth, db }}>
       {children}
     </FirebaseAuthContext.Provider>
   );
