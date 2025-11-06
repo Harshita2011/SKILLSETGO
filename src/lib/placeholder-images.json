@@ -1,3 +1,46 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero-background",
+      "description": "Abstract career path visualization",
+      "imageUrl": "https://images.unsplash.com/photo-1758521233188-9a40b087198e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxhYnN0cmFjdCUyMGNhcmVlcnxlbnwwfHx8fDE3NjI0NTEyMjV8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "abstract career"
+    },
+    {
+      "id": "how-it-works-1",
+      "description": "Illustration of a resume document",
+      "imageUrl": "https://images.unsplash.com/photo-1758270703329-71ad465663eb?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxyZXN1bWUlMjBkb2N1bWVudHxlbnwwfHx8fDE3NjI0MDU0MzN8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "resume document"
+    },
+    {
+      "id": "how-it-works-2",
+      "description": "Illustration of AI analysis",
+      "imageUrl": "https://images.unsplash.com/photo-1762330467572-5199bc772a20?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxhaSUyMGFuYWx5c2lzfGVufDB8fHx8MTc2MjM1ODk5M3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "ai analysis"
+    },
+    {
+      "id": "how-it-works-3",
+      "description": "Illustration of career growth",
+      "imageUrl": "https://images.unsplash.com/photo-1705234384679-119488a72a2b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8Y2FyZWVyJTIwZ3Jvd3RofGVufDB8fHx8MTc2MjQ1MTIyNXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "career growth"
+    },
+    {
+      "id": "feature-ai-analysis",
+      "description": "Icon representing AI brain",
+      "imageUrl": "https://images.unsplash.com/photo-1677442135703-1787eea5ce01?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxhaSUyMGJyYWlufGVufDB8fHx8MTc2MjM4MTQ2N3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "ai brain"
+    },
+    {
+      "id": "feature-personalized-path",
+      "description": "Icon representing a personalized path",
+      "imageUrl": "https://images.unsplash.com/photo-1624955058452-e570c702a189?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxwZXJzb25hbGl6YXRpb24lMjBwYXRofGVufDB8fHx8MTc2MjQ1MTIyNXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "personalization path"
+    },
+    {
+      "id": "feature-progress-tracking",
+      "description": "Icon representing a progress chart",
+      "imageUrl": "https://images.unsplash.com/photo-1543286386-2e659306cd6c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxwcm9ncmVzcyUyMGNoYXJ0fGVufDB8fHx8MTc2MjM1OTE1NXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "progress chart"
+    }
+  ]
 }
