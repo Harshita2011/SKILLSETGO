@@ -3,7 +3,6 @@
 import React, { createContext, useContext, useEffect, useState, ReactNode, useCallback } from "react";
 import { onAuthStateChanged, User, signInWithCustomToken, Auth } from "firebase/auth";
 import { type Firestore } from "firebase/firestore";
-import { getFirebase } from "@/lib/firebase";
 import { useToast } from "@/hooks/use-toast";
 
 interface FirebaseAuthContextType {
@@ -17,50 +16,37 @@ interface FirebaseAuthContextType {
 
 const FirebaseAuthContext = createContext<FirebaseAuthContextType | undefined>(undefined);
 
-export const FirebaseAuthProvider = ({ children }: { children: ReactNode }) => {
+interface FirebaseAuthProviderProps {
+  children: ReactNode;
+  auth: Auth | null;
+  db: Firestore | null;
+}
+
+export const FirebaseAuthProvider = ({ children, auth, db }: FirebaseAuthProviderProps) => {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
-  const [auth, setAuth] = useState<Auth | null>(null);
-  const [db, setDb] = useState<Firestore | null>(null);
   const { toast } = useToast();
-  
+
   useEffect(() => {
-    const { auth: firebaseAuth, db: firestoreDb } = getFirebase();
-
-    if (firebaseAuth && firestoreDb) {
-      setAuth(firebaseAuth);
-      setDb(firestoreDb);
-
-      const unsubscribe = onAuthStateChanged(firebaseAuth, (user) => {
-        setUser(user);
-        setLoading(false);
-      });
-
-      return () => unsubscribe();
-    } else {
-        // This can happen on first render if firebase config is not ready.
-        // We'll let the loading state be true until firebase is initialized.
-        // The effect will re-run when dependencies change, but there are none.
-        // So we will try again after a short delay.
-        const timer = setTimeout(() => {
-          const { auth: firebaseAuth, db: firestoreDb } = getFirebase();
-           if (firebaseAuth && firestoreDb) {
-              setAuth(firebaseAuth);
-              setDb(firestoreDb);
-           } else {
-              setLoading(false); // Firebase is not available
-           }
-        }, 100);
-        return () => clearTimeout(timer);
+    if (!auth) {
+      setLoading(false);
+      return;
     }
-  }, []);
+
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      setUser(user);
+      setLoading(false);
+    });
+
+    return () => unsubscribe();
+  }, [auth]);
 
   const login = useCallback(async () => {
     if (!auth) {
       toast({
-          title: "Authentication service not ready",
-          description: "Please try again in a moment.",
-          variant: "destructive",
+        title: "Authentication service not ready",
+        description: "Please try again in a moment.",
+        variant: "destructive",
       });
       return;
     }
@@ -71,12 +57,12 @@ export const FirebaseAuthProvider = ({ children }: { children: ReactNode }) => {
         throw new Error("Authentication token not found.");
       }
       await signInWithCustomToken(auth, token);
-      // The onAuthStateChanged listener will handle setting the user and updating loading state
+      // onAuthStateChanged will handle the user state update
     } catch (error) {
       console.error("Login failed:", error);
       toast({
         title: "Authentication Failed",
-        description: "Could not sign you in. Please try again later.",
+        description: error instanceof Error ? error.message : "Could not sign you in.",
         variant: "destructive",
       });
       setLoading(false);
@@ -88,7 +74,7 @@ export const FirebaseAuthProvider = ({ children }: { children: ReactNode }) => {
     setLoading(true);
     try {
       await auth.signOut();
-      setUser(null); // Explicitly set user to null on logout
+      setUser(null);
     } catch (error) {
       console.error("Logout failed:", error);
       toast({

@@ -12,36 +12,44 @@ declare global {
   }
 }
 
-let firebaseApp: FirebaseApp | undefined;
-let auth: Auth | undefined;
-let db: Firestore | undefined;
+type FirebaseInstances = {
+  app: FirebaseApp;
+  auth: Auth;
+  db: Firestore;
+}
 
-function getFirebase() {
+let firebaseInstances: FirebaseInstances | null = null;
+
+function initializeFirebase(): FirebaseInstances {
   if (typeof window === "undefined") {
-    // On the server, we return undefined. Firebase should only be used on the client.
-    return { firebaseApp: undefined, auth: undefined, db: undefined };
+    throw new Error("Firebase can only be initialized on the client side.");
+  }
+  
+  if (firebaseInstances) {
+    return firebaseInstances;
   }
 
-  if (!firebaseApp) {
-    if (getApps().length === 0) {
-      if (window.__firebase_config) {
-        firebaseApp = initializeApp(window.__firebase_config);
-      } else {
-        // If config is not available, we can't initialize.
-        // This might happen during the initial server render before client hydration.
-        return { firebaseApp: undefined, auth: undefined, db: undefined };
-      }
+  if (getApps().length === 0) {
+    if (window.__firebase_config) {
+      const app = initializeApp(window.__firebase_config);
+      const auth = getAuth(app);
+      const db = getFirestore(app);
+      firebaseInstances = { app, auth, db };
     } else {
-      firebaseApp = getApp();
+      throw new Error("Firebase configuration not found.");
     }
-    auth = getAuth(firebaseApp);
-    db = getFirestore(firebaseApp);
+  } else {
+    const app = getApp();
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    firebaseInstances = { app, auth, db };
   }
 
-  return { firebaseApp, auth, db };
+  return firebaseInstances;
 }
 
 const appId = typeof window !== 'undefined' ? window.__app_id : undefined;
 
-export { getFirebase, appId };
+export { initializeFirebase };
 export type { User } from "firebase/auth";
+export type { FirebaseApp, Auth, Firestore, FirebaseInstances };
