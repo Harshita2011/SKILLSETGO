@@ -11,6 +11,7 @@ interface FirebaseAuthContextType {
   loading: boolean;
   login: () => Promise<void>;
   logout: () => Promise<void>;
+  auth: Auth | null;
   db: Firestore | null;
 }
 
@@ -23,36 +24,32 @@ export const FirebaseAuthProvider = ({ children }: { children: ReactNode }) => {
   const [db, setDb] = useState<Firestore | null>(null);
   const { toast } = useToast();
   
-  const initFirebase = useCallback(() => {
+  useEffect(() => {
     const { auth: firebaseAuth, db: firestoreDb } = getFirebase();
     setAuth(firebaseAuth);
     setDb(firestoreDb);
-    return firebaseAuth;
-  }, []);
 
-  useEffect(() => {
-    const firebaseAuth = auth ?? initFirebase();
     if (!firebaseAuth) {
-        setLoading(false);
-        return;
+      setLoading(false);
+      return;
     }
+
     const unsubscribe = onAuthStateChanged(firebaseAuth, (user) => {
       setUser(user);
       setLoading(false);
     });
 
     return () => unsubscribe();
-  }, [auth, initFirebase]);
+  }, []);
 
   const login = useCallback(async () => {
-    const firebaseAuth = auth ?? initFirebase();
-    if (!firebaseAuth) {
-        toast({
-            title: "Authentication service not ready",
-            description: "Please try again in a moment.",
-            variant: "destructive",
-        });
-        return;
+    if (!auth) {
+      toast({
+          title: "Authentication service not ready",
+          description: "Please try again in a moment.",
+          variant: "destructive",
+      });
+      return;
     }
     setLoading(true);
     try {
@@ -60,7 +57,7 @@ export const FirebaseAuthProvider = ({ children }: { children: ReactNode }) => {
       if (!token) {
         throw new Error("Authentication token not found.");
       }
-      await signInWithCustomToken(firebaseAuth, token);
+      await signInWithCustomToken(auth, token);
       // The onAuthStateChanged listener will handle setting the user and loading state
     } catch (error) {
       console.error("Login failed:", error);
@@ -71,7 +68,7 @@ export const FirebaseAuthProvider = ({ children }: { children: ReactNode }) => {
       });
       setLoading(false);
     }
-  }, [toast, auth, initFirebase]);
+  }, [auth, toast]);
 
   const logout = async () => {
     if (!auth) return;
@@ -92,7 +89,7 @@ export const FirebaseAuthProvider = ({ children }: { children: ReactNode }) => {
   };
 
   return (
-    <FirebaseAuthContext.Provider value={{ user, loading, login, logout, db }}>
+    <FirebaseAuthContext.Provider value={{ user, loading, login, logout, auth, db }}>
       {children}
     </FirebaseAuthContext.Provider>
   );
