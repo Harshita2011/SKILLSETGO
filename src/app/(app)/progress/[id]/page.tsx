@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { doc, getDoc } from "firebase/firestore";
-import { useAuth } from "@/contexts/firebase-auth-context";
+import { useFirestore } from "@/contexts/firestore-context";
 import type { SkillGapAnalysisOutput } from "@/ai/flows/skill-gap-analysis";
 import { AnalysisResult } from "@/components/analysis/analysis-result";
 import { AnalysisSkeleton } from "@/components/analysis/analysis-skeleton";
@@ -16,14 +16,14 @@ type AnalysisDocument = SkillGapAnalysisOutput & {
 
 export default function ProgressDetailsPage() {
   const { id } = useParams<{ id: string }>();
-  const { user, db, loading: authLoading } = useAuth();
+  const { db } = useFirestore();
   const [analysis, setAnalysis] = useState<AnalysisDocument | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!id || !user || !db) {
-      if (!authLoading) setLoading(false);
+    if (!id || !db) {
+      setLoading(false);
       return;
     }
 
@@ -31,7 +31,7 @@ export default function ProgressDetailsPage() {
       setLoading(true);
       setError(null);
       try {
-        const docRef = doc(db, `users/${user.uid}/analyses`, id);
+        const docRef = doc(db, `analyses`, id);
         const docSnap = await getDoc(docRef);
 
         if (docSnap.exists()) {
@@ -48,9 +48,9 @@ export default function ProgressDetailsPage() {
     };
 
     fetchAnalysis();
-  }, [id, user, db, authLoading]);
+  }, [id, db]);
 
-  if (loading || authLoading) {
+  if (loading) {
     return <AnalysisSkeleton />;
   }
 
@@ -63,7 +63,7 @@ export default function ProgressDetailsPage() {
         </CardHeader>
         <CardContent className="flex flex-col items-center gap-4">
           <p className="text-center text-muted-foreground">
-            The requested analysis could not be found or you do not have permission to view it.
+            The requested analysis could not be found.
           </p>
         </CardContent>
       </Card>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useAuth } from "@/contexts/firebase-auth-context";
+import { useFirestore } from "@/contexts/firestore-context";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { AnalysisForm } from "@/components/analysis/analysis-form";
@@ -13,17 +13,17 @@ import { useToast } from "@/hooks/use-toast";
 import { Frown } from "lucide-react";
 
 export default function AnalysisPage() {
-  const { user, authLoading, login, db } = useAuth();
+  const { db } = useFirestore();
   const { toast } = useToast();
   const [analysisResult, setAnalysisResult] = useState<SkillGapAnalysisOutput | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const handleAnalysis = async (resumeText: string, jobDescription: string) => {
-    if (!user || !db) {
+    if (!db) {
       toast({
-        title: "Authentication Required",
-        description: "Please sign in to perform an analysis.",
+        title: "Database Not Ready",
+        description: "Please try again in a moment.",
         variant: "destructive",
       });
       return;
@@ -39,13 +39,13 @@ export default function AnalysisPage() {
     if (result.success && result.data) {
       setAnalysisResult(result.data);
       try {
-        const docRef = await addDoc(collection(db, `users/${user.uid}/analyses`), {
+        await addDoc(collection(db, `analyses`), {
           ...result.data,
           createdAt: serverTimestamp(),
         });
         toast({
           title: "Analysis Complete",
-          description: "Your skill gap analysis has been saved to your progress.",
+          description: "Your skill gap analysis has been saved.",
         });
       } catch (e) {
         console.error("Error saving analysis to Firestore:", e);
@@ -60,27 +60,6 @@ export default function AnalysisPage() {
     }
     setLoading(false);
   };
-
-  if (authLoading) {
-    return <AnalysisSkeleton />;
-  }
-
-  if (!user) {
-    return (
-      <Card className="mx-auto max-w-2xl">
-        <CardHeader className="text-center">
-          <CardTitle className="font-headline text-2xl">Access Your Dashboard</CardTitle>
-          <CardDescription>Sign in to unlock AI-powered career tools.</CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-col items-center gap-4">
-          <p className="text-muted-foreground">Please sign in to continue.</p>
-          <Button onClick={login} disabled={authLoading}>
-            {authLoading ? "Signing In..." : "Sign In"}
-          </Button>
-        </CardContent>
-      </Card>
-    );
-  }
 
   if (loading) {
     return <AnalysisSkeleton />;

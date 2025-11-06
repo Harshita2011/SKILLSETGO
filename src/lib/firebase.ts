@@ -14,7 +14,7 @@ declare global {
 
 type FirebaseInstances = {
   app: FirebaseApp;
-  auth: Auth;
+  auth: Auth | null; // Auth can be null if not used
   db: Firestore;
 }
 
@@ -22,7 +22,10 @@ let firebaseInstances: FirebaseInstances | null = null;
 
 function initializeFirebase(): FirebaseInstances {
   if (typeof window === "undefined") {
-    throw new Error("Firebase can only be initialized on the client side.");
+    // This should not happen in the intended client-side usage.
+    // Return a dummy object or throw an error, depending on desired server-side behavior.
+    // For this app, we expect client-side only, but to prevent hard crash on server:
+    return { app: null, auth: null, db: null } as any;
   }
   
   if (firebaseInstances) {
@@ -32,17 +35,16 @@ function initializeFirebase(): FirebaseInstances {
   if (getApps().length === 0) {
     if (window.__firebase_config) {
       const app = initializeApp(window.__firebase_config);
-      const auth = getAuth(app);
       const db = getFirestore(app);
-      firebaseInstances = { app, auth, db };
+      // We are not using auth, so we can set it to null.
+      firebaseInstances = { app, auth: null, db };
     } else {
       throw new Error("Firebase configuration not found.");
     }
   } else {
     const app = getApp();
-    const auth = getAuth(app);
     const db = getFirestore(app);
-    firebaseInstances = { app, auth, db };
+    firebaseInstances = { app, auth: null, db };
   }
 
   return firebaseInstances;
