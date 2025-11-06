@@ -19,15 +19,15 @@ export function HeroSection() {
           data-ai-hint={heroImage.imageHint}
         />
       )}
-      <div className="absolute inset-0 bg-gradient-to-t from-background via-background/80 to-transparent"></div>
+      <div className="absolute inset-0 bg-gradient-to-t from-background/50 via-background/80 to-background"></div>
       <div className="container relative z-10 mx-auto px-4 md:px-6">
         <div className="mx-auto max-w-3xl text-center">
-          <div className="mb-4 inline-block rounded-full bg-secondary px-3 py-1 text-sm font-medium text-primary">
+          <div className="mb-4 inline-block rounded-full bg-primary/10 px-4 py-2 text-sm font-medium text-primary">
             AI-Powered Career Development
           </div>
           <h1 className="font-headline text-4xl font-bold tracking-tighter text-foreground sm:text-5xl md:text-6xl lg:text-7xl">
             Bridge Your Skill Gaps,
-            <span className="block text-primary">Supercharge Your Career.</span>
+            <span className="block bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">Supercharge Your Career.</span>
           </h1>
           <p className="mx-auto mt-6 max-w-xl text-lg text-muted-foreground md:text-xl">
             SkillSetGo analyzes your resume against any job description to create a personalized roadmap for success. Stop guessing, start growing.
