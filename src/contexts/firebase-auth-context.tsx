@@ -1,7 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useEffect, useState, ReactNode, useCallback } from "react";
-import { onAuthStateChanged, User, getAuth, signInWithCustomToken } from "firebase/auth";
+import { onAuthStateChanged, User, getAuth, signInWithCustomToken, Auth } from "firebase/auth";
 import { getFirestore, type Firestore } from "firebase/firestore";
 import { getFirebase } from "@/lib/firebase";
 import { useToast } from "@/hooks/use-toast";
@@ -19,9 +19,15 @@ const FirebaseAuthContext = createContext<FirebaseAuthContextType | undefined>(u
 export const FirebaseAuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+  const [auth, setAuth] = useState<Auth | null>(null);
+  const [db, setDb] = useState<Firestore | null>(null);
   const { toast } = useToast();
   
-  const { auth, db } = getFirebase();
+  useEffect(() => {
+    const { auth: firebaseAuth, db: firestoreDb } = getFirebase();
+    setAuth(firebaseAuth);
+    setDb(firestoreDb);
+  }, []);
 
   useEffect(() => {
     if (!auth) {
@@ -37,7 +43,14 @@ export const FirebaseAuthProvider = ({ children }: { children: ReactNode }) => {
   }, [auth]);
 
   const login = useCallback(async () => {
-    if (!auth) return;
+    if (!auth) {
+        toast({
+            title: "Authentication service not ready",
+            description: "Please try again in a moment.",
+            variant: "destructive",
+        });
+        return;
+    }
     setLoading(true);
     try {
       const token = window.__initial_auth_token;
@@ -45,7 +58,7 @@ export const FirebaseAuthProvider = ({ children }: { children: ReactNode }) => {
         throw new Error("Authentication token not found.");
       }
       await signInWithCustomToken(auth, token);
-      // The onAuthStateChanged listener will handle setting the user
+      // The onAuthStateChanged listener will handle setting the user and loading state
     } catch (error) {
       console.error("Login failed:", error);
       toast({
@@ -62,6 +75,7 @@ export const FirebaseAuthProvider = ({ children }: { children: ReactNode }) => {
     setLoading(true);
     try {
       await auth.signOut();
+      setUser(null); // Explicitly set user to null on logout
     } catch (error) {
       console.error("Logout failed:", error);
       toast({
