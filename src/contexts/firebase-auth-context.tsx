@@ -23,27 +23,30 @@ export const FirebaseAuthProvider = ({ children }: { children: ReactNode }) => {
   const [db, setDb] = useState<Firestore | null>(null);
   const { toast } = useToast();
   
-  useEffect(() => {
+  const initFirebase = useCallback(() => {
     const { auth: firebaseAuth, db: firestoreDb } = getFirebase();
     setAuth(firebaseAuth);
     setDb(firestoreDb);
+    return firebaseAuth;
   }, []);
 
   useEffect(() => {
-    if (!auth) {
+    const firebaseAuth = auth ?? initFirebase();
+    if (!firebaseAuth) {
         setLoading(false);
         return;
     }
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
+    const unsubscribe = onAuthStateChanged(firebaseAuth, (user) => {
       setUser(user);
       setLoading(false);
     });
 
     return () => unsubscribe();
-  }, [auth]);
+  }, [auth, initFirebase]);
 
   const login = useCallback(async () => {
-    if (!auth) {
+    const firebaseAuth = auth ?? initFirebase();
+    if (!firebaseAuth) {
         toast({
             title: "Authentication service not ready",
             description: "Please try again in a moment.",
@@ -57,7 +60,7 @@ export const FirebaseAuthProvider = ({ children }: { children: ReactNode }) => {
       if (!token) {
         throw new Error("Authentication token not found.");
       }
-      await signInWithCustomToken(auth, token);
+      await signInWithCustomToken(firebaseAuth, token);
       // The onAuthStateChanged listener will handle setting the user and loading state
     } catch (error) {
       console.error("Login failed:", error);
@@ -68,7 +71,7 @@ export const FirebaseAuthProvider = ({ children }: { children: ReactNode }) => {
       });
       setLoading(false);
     }
-  }, [toast, auth]);
+  }, [toast, auth, initFirebase]);
 
   const logout = async () => {
     if (!auth) return;
