@@ -2,16 +2,19 @@
 
 import Link from "next/link";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { type DocumentData } from "firebase/firestore";
 import { formatDistanceToNow } from "date-fns";
 import { ArrowRight } from "lucide-react";
 
 interface AnalysisHistoryCardProps {
-  analysis: DocumentData;
+  analysis: {
+    id: string;
+    jobTitle: string;
+    createdAt: string;
+  };
 }
 
 export function AnalysisHistoryCard({ analysis }: AnalysisHistoryCardProps) {
-  const createdAt = analysis.createdAt?.toDate();
+  const createdAt = new Date(analysis.createdAt);
   const timeAgo = createdAt ? formatDistanceToNow(createdAt, { addSuffix: true }) : "Just now";
 
   return (

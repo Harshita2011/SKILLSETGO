@@ -1,7 +1,8 @@
 // This file is intended to be used on the client side.
 import { initializeApp, getApps, getApp, type FirebaseOptions, type FirebaseApp } from "firebase/app";
-import { getAuth, type Auth } from "firebase/auth";
-import { getFirestore, type Firestore } from "firebase/firestore";
+// We are not using auth or firestore anymore, so we can remove the imports
+// import { getAuth, type Auth } from "firebase/auth";
+// import { getFirestore, type Firestore } from "firebase/firestore";
 
 // These are expected to be injected into the window object by an external script
 declare global {
@@ -14,18 +15,15 @@ declare global {
 
 type FirebaseInstances = {
   app: FirebaseApp;
-  auth: Auth | null; // Auth can be null if not used
-  db: Firestore;
+  // auth: Auth | null; 
+  // db: Firestore | null;
 }
 
 let firebaseInstances: FirebaseInstances | null = null;
 
-function initializeFirebase(): FirebaseInstances {
+function initializeFirebase(): FirebaseInstances | null {
   if (typeof window === "undefined") {
-    // This should not happen in the intended client-side usage.
-    // Return a dummy object or throw an error, depending on desired server-side behavior.
-    // For this app, we expect client-side only, but to prevent hard crash on server:
-    return { app: null, auth: null, db: null } as any;
+    return null;
   }
   
   if (firebaseInstances) {
@@ -35,16 +33,17 @@ function initializeFirebase(): FirebaseInstances {
   if (getApps().length === 0) {
     if (window.__firebase_config) {
       const app = initializeApp(window.__firebase_config);
-      const db = getFirestore(app);
+      // const db = getFirestore(app);
       // We are not using auth, so we can set it to null.
-      firebaseInstances = { app, auth: null, db };
+      firebaseInstances = { app };
     } else {
-      throw new Error("Firebase configuration not found.");
+     // Do not throw an error, just return null
+     return null;
     }
   } else {
     const app = getApp();
-    const db = getFirestore(app);
-    firebaseInstances = { app, auth: null, db };
+    // const db = getFirestore(app);
+    firebaseInstances = { app };
   }
 
   return firebaseInstances;
@@ -53,5 +52,6 @@ function initializeFirebase(): FirebaseInstances {
 const appId = typeof window !== 'undefined' ? window.__app_id : undefined;
 
 export { initializeFirebase };
-export type { User } from "firebase/auth";
-export type { FirebaseApp, Auth, Firestore, FirebaseInstances };
+// export type { User } from "firebase/auth";
+export type { FirebaseApp, FirebaseInstances };
+// export type { Auth, Firestore };

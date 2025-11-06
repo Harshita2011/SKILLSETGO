@@ -2,8 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
-import { doc, getDoc } from "firebase/firestore";
-import { useFirestore } from "@/contexts/firestore-context";
 import type { SkillGapAnalysisOutput } from "@/ai/flows/skill-gap-analysis";
 import { AnalysisResult } from "@/components/analysis/analysis-result";
 import { AnalysisSkeleton } from "@/components/analysis/analysis-skeleton";
@@ -11,44 +9,40 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Frown } from "lucide-react";
 
 type AnalysisDocument = SkillGapAnalysisOutput & {
+  id: string;
   createdAt: any;
 };
 
 export default function ProgressDetailsPage() {
   const { id } = useParams<{ id: string }>();
-  const { db } = useFirestore();
   const [analysis, setAnalysis] = useState<AnalysisDocument | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!id || !db) {
+    if (!id) {
       setLoading(false);
       return;
     }
 
-    const fetchAnalysis = async () => {
-      setLoading(true);
-      setError(null);
-      try {
-        const docRef = doc(db, `analyses`, id);
-        const docSnap = await getDoc(docRef);
+    setLoading(true);
+    setError(null);
+    try {
+      const existingAnalyses: AnalysisDocument[] = JSON.parse(localStorage.getItem('analyses') || '[]');
+      const foundAnalysis = existingAnalyses.find(a => a.id === id);
 
-        if (docSnap.exists()) {
-          setAnalysis(docSnap.data() as AnalysisDocument);
-        } else {
-          setError("Analysis not found.");
-        }
-      } catch (err) {
-        console.error("Error fetching document:", err);
-        setError("Failed to load the analysis report.");
-      } finally {
-        setLoading(false);
+      if (foundAnalysis) {
+        setAnalysis(foundAnalysis);
+      } else {
+        setError("Analysis not found.");
       }
-    };
-
-    fetchAnalysis();
-  }, [id, db]);
+    } catch (err) {
+      console.error("Error fetching document from localStorage:", err);
+      setError("Failed to load the analysis report.");
+    } finally {
+      setLoading(false);
+    }
+  }, [id]);
 
   if (loading) {
     return <AnalysisSkeleton />;

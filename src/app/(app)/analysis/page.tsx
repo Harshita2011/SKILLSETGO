@@ -1,34 +1,22 @@
 "use client";
 
 import { useState } from "react";
-import { useFirestore } from "@/contexts/firestore-context";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { AnalysisForm } from "@/components/analysis/analysis-form";
 import { AnalysisResult } from "@/components/analysis/analysis-result";
 import { AnalysisSkeleton } from "@/components/analysis/analysis-skeleton";
 import type { SkillGapAnalysisOutput } from "@/ai/flows/skill-gap-analysis";
-import { addDoc, collection, serverTimestamp } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
 import { Frown } from "lucide-react";
 
 export default function AnalysisPage() {
-  const { db } = useFirestore();
   const { toast } = useToast();
   const [analysisResult, setAnalysisResult] = useState<SkillGapAnalysisOutput | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const handleAnalysis = async (resumeText: string, jobDescription: string) => {
-    if (!db) {
-      toast({
-        title: "Database Not Ready",
-        description: "Please try again in a moment.",
-        variant: "destructive",
-      });
-      return;
-    }
-
     setLoading(true);
     setAnalysisResult(null);
     setError(null);
@@ -39,16 +27,21 @@ export default function AnalysisPage() {
     if (result.success && result.data) {
       setAnalysisResult(result.data);
       try {
-        await addDoc(collection(db, `analyses`), {
+        // Save analysis to local storage
+        const newAnalysis = {
           ...result.data,
-          createdAt: serverTimestamp(),
-        });
+          id: new Date().toISOString(),
+          createdAt: new Date().toISOString(),
+        };
+        const existingAnalyses = JSON.parse(localStorage.getItem('analyses') || '[]');
+        localStorage.setItem('analyses', JSON.stringify([newAnalysis, ...existingAnalyses]));
+
         toast({
           title: "Analysis Complete",
           description: "Your skill gap analysis has been saved.",
         });
       } catch (e) {
-        console.error("Error saving analysis to Firestore:", e);
+        console.error("Error saving analysis to localStorage:", e);
         toast({
           title: "Save Failed",
           description: "Could not save your analysis. Please try again.",

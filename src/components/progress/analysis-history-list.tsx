@@ -1,46 +1,32 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useFirestore } from "@/contexts/firestore-context";
-import { collection, query, orderBy, onSnapshot, limit, type DocumentData } from "firebase/firestore";
 import { AnalysisHistoryCard } from "./analysis-history-card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Inbox } from "lucide-react";
-import { Button } from "../ui/button";
+
+type Analysis = {
+  id: string;
+  jobTitle: string;
+  createdAt: string;
+};
 
 export function AnalysisHistoryList() {
-  const { db } = useFirestore();
-  const [analyses, setAnalyses] = useState<DocumentData[]>([]);
+  const [analyses, setAnalyses] = useState<Analysis[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!db) {
-      setLoading(false);
-      return;
-    }
-
     setLoading(true);
-    const q = query(
-      collection(db, `analyses`),
-      orderBy("createdAt", "desc"),
-      limit(10)
-    );
-
-    const unsubscribe = onSnapshot(q, (querySnapshot) => {
-      const analysesData: DocumentData[] = [];
-      querySnapshot.forEach((doc) => {
-        analysesData.push({ id: doc.id, ...doc.data() });
-      });
+    try {
+      const analysesData = JSON.parse(localStorage.getItem('analyses') || '[]');
       setAnalyses(analysesData);
+    } catch (error) {
+      console.error("Error fetching analyses from localStorage:", error);
+    } finally {
       setLoading(false);
-    }, (error) => {
-        console.error("Error fetching analyses:", error);
-        setLoading(false);
-    });
-
-    return () => unsubscribe();
-  }, [db]);
+    }
+  }, []);
 
   if (loading) {
     return (
