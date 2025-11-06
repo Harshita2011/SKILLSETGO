@@ -1,6 +1,6 @@
 // This file is intended to be used on the client side.
 import { initializeApp, getApps, getApp, type FirebaseOptions, type FirebaseApp } from "firebase/app";
-import { getAuth, signInWithCustomToken, onAuthStateChanged, type User } from "firebase/auth";
+import { getAuth, signInWithCustomToken, onAuthStateChanged, type User, type Auth } from "firebase/auth";
 import { getFirestore, type Firestore } from "firebase/firestore";
 
 // These are expected to be injected into the window object by an external script
@@ -12,29 +12,35 @@ declare global {
   }
 }
 
-function getFirebase() {
-  let firebaseApp: FirebaseApp | undefined;
-  let auth: any;
-  let db: Firestore | undefined;
+let firebaseApp: FirebaseApp | undefined;
+let auth: Auth | undefined;
+let db: Firestore | undefined;
 
-  if (typeof window !== "undefined") {
+function getFirebase() {
+  if (typeof window === "undefined") {
+    return { firebaseApp: undefined, auth: undefined, db: undefined };
+  }
+
+  if (!firebaseApp) {
     if (getApps().length === 0 && window.__firebase_config) {
       firebaseApp = initializeApp(window.__firebase_config);
-    } else if (getApps().length > 0) {
+    } else {
       firebaseApp = getApp();
     }
   }
 
-  if (firebaseApp) {
+  if (!auth) {
     auth = getAuth(firebaseApp);
+  }
+
+  if (!db) {
     db = getFirestore(firebaseApp);
   }
-  
+
   return { firebaseApp, auth, db };
 }
 
 const appId = typeof window !== 'undefined' ? window.__app_id : undefined;
-const { auth, db } = getFirebase();
 
-export { auth, db, appId, signInWithCustomToken, onAuthStateChanged, getFirebase };
+export { getFirebase, appId, signInWithCustomToken, onAuthStateChanged };
 export type { User };
