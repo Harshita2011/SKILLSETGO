@@ -23,7 +23,7 @@ const navLinks = [
 ];
 
 export function Header() {
-  const { user, loading, logout } = useAuth();
+  const { user, authLoading, logout, login } = useAuth();
   const pathname = usePathname();
 
   return (
@@ -51,7 +51,7 @@ export function Header() {
         </nav>
 
         <div className="flex flex-1 items-center justify-end gap-4">
-          {loading ? (
+          {authLoading ? (
              <Skeleton className="h-8 w-8 rounded-full" />
           ) : user ? (
             <DropdownMenu>
@@ -84,8 +84,8 @@ export function Header() {
               </DropdownMenuContent>
             </DropdownMenu>
           ) : (
-            <Button asChild>
-              <Link href="/analysis">Get Started</Link>
+            <Button onClick={login} disabled={authLoading}>
+              {authLoading ? "Loading..." : "Get Started"}
             </Button>
           )}
         </div>

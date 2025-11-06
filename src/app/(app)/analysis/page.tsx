@@ -13,7 +13,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Frown } from "lucide-react";
 
 export default function AnalysisPage() {
-  const { user, loading: authLoading, login, db } = useAuth();
+  const { user, authLoading, login, db } = useAuth();
   const { toast } = useToast();
   const [analysisResult, setAnalysisResult] = useState<SkillGapAnalysisOutput | null>(null);
   const [loading, setLoading] = useState(false);
