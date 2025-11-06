@@ -20,7 +20,8 @@ export default function ProgressDetailsPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!id) {
+    // This check ensures localStorage is only accessed on the client side.
+    if (typeof window === 'undefined' || !id) {
       setLoading(false);
       return;
     }
@@ -55,9 +56,9 @@ export default function ProgressDetailsPage() {
           <Frown className="mx-auto h-12 w-12 text-destructive" />
           <CardTitle className="font-headline text-2xl text-destructive">{error}</CardTitle>
         </CardHeader>
-        <CardContent className="flex flex-col items-center gap-4">
+        <CardContent>
           <p className="text-center text-muted-foreground">
-            The requested analysis could not be found.
+            The requested analysis could not be found or has been removed.
           </p>
         </CardContent>
       </Card>
@@ -65,7 +66,9 @@ export default function ProgressDetailsPage() {
   }
 
   if (!analysis) {
-    return null;
+     // This state can be hit before the useEffect runs on the client.
+     // We can show the skeleton or null.
+    return <AnalysisSkeleton />;
   }
 
   return <AnalysisResult result={analysis} />;
