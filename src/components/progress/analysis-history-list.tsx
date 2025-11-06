@@ -17,7 +17,8 @@ export function AnalysisHistoryList() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    setLoading(true);
+    // We are setting loading to true by default, and then fetching.
+    // This is correct. The issue might be in how it's used.
     try {
       const analysesData = JSON.parse(localStorage.getItem('analyses') || '[]');
       setAnalyses(analysesData);
@@ -30,7 +31,7 @@ export function AnalysisHistoryList() {
 
   if (loading) {
     return (
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {[...Array(3)].map((_, i) => (
           <Card key={i}>
             <CardHeader>
@@ -38,8 +39,7 @@ export function AnalysisHistoryList() {
                 <Skeleton className="h-4 w-1/2" />
             </CardHeader>
             <CardContent>
-                <Skeleton className="h-4 w-full" />
-                <Skeleton className="mt-2 h-4 w-3/4" />
+                <Skeleton className="h-5 w-24" />
             </CardContent>
           </Card>
         ))}
