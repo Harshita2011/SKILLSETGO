@@ -1,9 +1,10 @@
 import type { SkillGapAnalysisOutput } from "@/ai/flows/skill-gap-analysis";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { User, Briefcase, GitMerge, GraduationCap } from "lucide-react";
+import { User, Briefcase, GitMerge, GraduationCap, Target } from "lucide-react";
 import { SkillsList } from "./skills-list";
 import { LearningPath } from "./learning-path";
+import { Progress } from "@/components/ui/progress";
 
 interface AnalysisResultProps {
   result: SkillGapAnalysisOutput;
@@ -17,6 +18,46 @@ export function AnalysisResult({ result }: AnalysisResultProps) {
           Analysis for: <span className="text-primary">{result.jobTitle}</span>
         </h1>
       </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2 font-headline text-2xl">
+            <Target className="h-6 w-6 text-primary" />
+            Role Fit Recommendation
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="flex items-center gap-4">
+            <div className="relative h-24 w-24">
+              <svg className="h-full w-full" viewBox="0 0 36 36">
+                <path
+                  className="stroke-muted"
+                  d="M18 2.0845
+                    a 15.9155 15.9155 0 0 1 0 31.831
+                    a 15.9155 15.9155 0 0 1 0 -31.831"
+                  fill="none"
+                  strokeWidth="4"
+                />
+                <path
+                  className="stroke-primary"
+                  strokeDasharray={`${result.fitScore}, 100`}
+                  d="M18 2.0845
+                    a 15.9155 15.9155 0 0 1 0 31.831
+                    a 15.9155 15.9155 0 0 1 0 -31.831"
+                  fill="none"
+                  strokeWidth="4"
+                  strokeLinecap="round"
+                />
+              </svg>
+              <div className="absolute inset-0 flex items-center justify-center">
+                <span className="text-2xl font-bold text-foreground">{result.fitScore}%</span>
+              </div>
+            </div>
+            <p className="flex-1 text-muted-foreground">{result.fitSummary}</p>
+          </div>
+        </CardContent>
+      </Card>
+
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
         <Card>

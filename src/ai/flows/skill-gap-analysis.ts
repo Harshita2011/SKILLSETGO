@@ -24,6 +24,8 @@ export type SkillGapAnalysisInput = z.infer<typeof SkillGapAnalysisInputSchema>;
 // Define the output schema
 const SkillGapAnalysisOutputSchema = z.object({
   jobTitle: z.string().describe('The title of the job from the job description.'),
+  fitScore: z.number().int().min(0).max(100).describe('The user\'s fit for the role as a percentage from 0 to 100.'),
+  fitSummary: z.string().describe('A concise, one or two-sentence summary of why the user is or is not a good fit for the role.'),
   userSkills: z.array(
     z.object({
       skill: z.string().describe('A skill the user possesses.'),
@@ -41,19 +43,9 @@ const SkillGapAnalysisOutputSchema = z.object({
     })
   ).describe('A list of skills required for the job and their importance level.'),
   gapSkills: z.array(z.string()).describe('A list of skills missing or weak in the user\'s resume compared to the job requirements.'),
-  learningPath: z.array(z.string()).describe('A list of concise, actionable steps to learn the missing skills.'),
+  learningPath: z.array(z.string()).describe('A list of concise, actionable, beginner-friendly steps to learn the missing skills.'),
 });
 export type SkillGapAnalysisOutput = z.infer<typeof SkillGapAnalysisOutputSchema>;
-
-// Define the tool (currently not used in the prompt)
-// const dummyTool = ai.defineTool({
-//   name: 'dummyTool',
-//   description: 'A dummy tool for demonstration purposes.',
-//   inputSchema: z.object({}),
-//   outputSchema: z.string(),
-// }, async () => {
-//   return 'Dummy tool result';
-// });
 
 // Define the prompt
 const skillGapAnalysisPrompt = ai.definePrompt({
@@ -72,10 +64,12 @@ const skillGapAnalysisPrompt = ai.definePrompt({
 
   Return a single JSON object containing:
   - jobTitle (string)
+  - fitScore (integer, 0-100), representing the percentage match for the role.
+  - fitSummary (string, 1-2 sentences) explaining the fit.
   - userSkills (array of objects with skill and proficiency enum: Basic/Intermediate/Expert)
   - requiredSkills (array of objects with skill and level enum: Required/Recommended/Preferred)
   - gapSkills (array of strings for missing/weak skills)
-  - learningPath (array of 3-5 concise, actionable steps)
+  - learningPath (array of 3-5 concise, actionable, beginner-friendly steps)
 
   Make sure the JSON is parsable.
   `,
@@ -102,4 +96,3 @@ const skillGapAnalysisFlow = ai.defineFlow(
 export async function skillGapAnalysis(input: SkillGapAnalysisInput): Promise<SkillGapAnalysisOutput> {
   return skillGapAnalysisFlow(input);
 }
-
