@@ -38,14 +38,25 @@ export const FirebaseAuthProvider = ({ children }: { children: ReactNode }) => {
 
       return () => unsubscribe();
     } else {
-        // Handle case where Firebase isn't initialized (e.g. on server)
-        setLoading(false);
+        // This can happen on first render if firebase config is not ready.
+        // We'll let the loading state be true until firebase is initialized.
+        // The effect will re-run when dependencies change, but there are none.
+        // So we will try again after a short delay.
+        const timer = setTimeout(() => {
+          const { auth: firebaseAuth, db: firestoreDb } = getFirebase();
+           if (firebaseAuth && firestoreDb) {
+              setAuth(firebaseAuth);
+              setDb(firestoreDb);
+           } else {
+              setLoading(false); // Firebase is not available
+           }
+        }, 100);
+        return () => clearTimeout(timer);
     }
   }, []);
 
   const login = useCallback(async () => {
-    const { auth: firebaseAuth } = getFirebase();
-    if (!firebaseAuth) {
+    if (!auth) {
       toast({
           title: "Authentication service not ready",
           description: "Please try again in a moment.",
@@ -59,8 +70,8 @@ export const FirebaseAuthProvider = ({ children }: { children: ReactNode }) => {
       if (!token) {
         throw new Error("Authentication token not found.");
       }
-      await signInWithCustomToken(firebaseAuth, token);
-      // The onAuthStateChanged listener will handle setting the user and loading state
+      await signInWithCustomToken(auth, token);
+      // The onAuthStateChanged listener will handle setting the user and updating loading state
     } catch (error) {
       console.error("Login failed:", error);
       toast({
@@ -70,14 +81,13 @@ export const FirebaseAuthProvider = ({ children }: { children: ReactNode }) => {
       });
       setLoading(false);
     }
-  }, [toast]);
+  }, [auth, toast]);
 
   const logout = async () => {
-    const { auth: firebaseAuth } = getFirebase();
-    if (!firebaseAuth) return;
+    if (!auth) return;
     setLoading(true);
     try {
-      await firebaseAuth.signOut();
+      await auth.signOut();
       setUser(null); // Explicitly set user to null on logout
     } catch (error) {
       console.error("Logout failed:", error);
